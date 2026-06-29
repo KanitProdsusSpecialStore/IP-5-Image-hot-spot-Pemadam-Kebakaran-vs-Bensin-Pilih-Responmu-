@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Moment of Truth - Fire or Gasoline?</title>
+    <style>
+        /* CSS Variables untuk Neo-Brutalism Palette */
+        :root {
+            --bg-color: #f4f4f0;
+            --black: #111111;
+            --white: #ffffff;
+            --yellow: #FFE600;
+            --green: #b2ff05;
+            --red: #FF3366;
+            --blue: #00E5FF;
+            --purple: #B200FF;
+            --border-width: 4px;
+            --shadow-depth: 6px;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--black);
+            overflow-x: hidden;
+            /* Pola titik-titik retro */
+            background-image: radial-gradient(var(--black) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Utility Classes Neo-Brutalism */
+        .neo-box {
+            background-color: var(--white);
+            border: var(--border-width) solid var(--black);
+            box-shadow: var(--shadow-depth) var(--shadow-depth) 0 var(--black);
+            border-radius: 0;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .neo-btn {
+            background-color: var(--yellow);
+            color: var(--black);
+            border: var(--border-width) solid var(--black);
+            box-shadow: var(--shadow-depth) var(--shadow-depth) 0 var(--black);
+            padding: 12px 24px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .neo-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 4px 4px 0 var(--black);
+        }
+
+        .neo-btn:active {
+            transform: translate(var(--shadow-depth), var(--shadow-depth));
+            box-shadow: 0 0 0 var(--black);
+        }
+
+        .neo-btn.green { background-color: var(--green); }
+        .neo-btn.blue { background-color: var(--blue); }
+        .neo-btn.red { background-color: var(--red); color: white;}
+
+        .neo-input {
+            width: 100%;
+            padding: 12px;
+            border: var(--border-width) solid var(--black);
+            font-size: 1rem;
+            margin-bottom: 15px;
+            background-color: var(--white);
+        }
+
+        .neo-input:focus {
+            outline: none;
+            background-color: var(--yellow);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Screens */
+        .screen { display: none; flex: 1; flex-direction: column; justify-content: center; }
+        .screen.active { display: flex; }
+
+        /* Header UI Game */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--white);
+            border: var(--border-width) solid var(--black);
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            box-shadow: 4px 4px 0 var(--black);
+        }
+
+        .progress-container {
+            flex: 1;
+            margin: 0 20px;
+            border: 2px solid var(--black);
+            height: 25px;
+            background-color: var(--white);
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--blue);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-right: 2px solid var(--black);
+        }
+
+        .stats-box { font-weight: bold; font-size: 1.2rem; }
+        
+        .sound-btn {
+            background: none; border: none; font-size: 1.5rem; cursor: pointer;
+        }
+
+        /* Main Game Arena */
+        .arena {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        /* Customer Avatar */
+        .customer-zone {
+            position: relative;
+            margin: 20px 0 40px 0;
+            text-align: center;
+        }
+
+        .customer-avatar {
+            font-size: 100px;
+            line-height: 1;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .customer-complaint {
+            background-color: var(--white);
+            border: var(--border-width) solid var(--black);
+            padding: 15px;
+            border-radius: 20px;
+            border-bottom-left-radius: 0;
+            box-shadow: 4px 4px 0 var(--black);
+            font-weight: bold;
+            font-size: 1.2rem;
+            position: relative;
+            max-width: 400px;
+            margin-top: -10px;
+            z-index: 3;
+        }
+
+        /* Flames CSS */
+        .flames {
+            position: absolute;
+            bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 150px; height: 150px;
+            background: radial-gradient(circle, var(--red) 20%, transparent 60%);
+            opacity: 0.7;
+            z-index: 1;
+            animation: flicker 0.5s infinite alternate;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1); opacity: 0.8; }
+            100% { transform: translateX(-50%) scale(1.1) translateY(-10px); opacity: 0.5; }
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        .shaking { animation: shake 0.5s; }
+        .calm-aura { background: radial-gradient(circle, var(--blue) 20%, transparent 60%) !important; animation: none !important; opacity: 0.5; }
+
+        /* Hotspots / Bubbles */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+
+        @media(min-width: 600px) {
+            .options-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .hotspot { width: calc(50% - 15px); }
+        }
+
+        .hotspot {
+            background-color: var(--white);
+            border: var(--border-width) solid var(--black);
+            padding: 15px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 var(--black);
+            transition: all 0.2s;
+            position: relative;
+            font-size: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .hotspot:nth-child(2) { animation-delay: 1.5s; }
+
+        .hotspot:hover {
+            background-color: var(--yellow);
+            transform: translateY(-5px);
+            box-shadow: 6px 9px 0 var(--black);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Feedback Modal */
+        #feedback-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(17, 17, 17, 0.8);
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000; padding: 20px;
+        }
+        .feedback-card {
+            max-width: 500px; width: 100%; text-align: center;
+        }
+        .feedback-icon { font-size: 4rem; margin-bottom: 10px; }
+
+        /* Badges */
+        .badge-toast {
+            position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%);
+            background-color: var(--yellow); border: 4px solid var(--black);
+            padding: 10px 20px; font-weight: bold; display: flex; align-items: center; gap: 10px;
+            box-shadow: 4px 4px 0 var(--black); z-index: 2000; transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .badge-toast.show { bottom: 20px; }
+
+        /* Results Screen */
+        .result-badges { display: flex; justify-content: center; gap: 15px; margin: 20px 0; flex-wrap: wrap;}
+        .badge-item {
+            text-align: center; width: 100px;
+            background: var(--white); border: 2px solid var(--black); padding: 10px; box-shadow: 3px 3px 0 var(--black);
+            opacity: 0.5; filter: grayscale(1);
+        }
+        .badge-item.earned { opacity: 1; filter: grayscale(0); background: var(--yellow); }
+        .badge-item text { font-size: 2rem; display: block; margin-bottom: 5px;}
+
+        footer {
+            text-align: center; margin-top: auto; padding: 20px 0; font-weight: bold; font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- Screen 1: Gateway (Login) -->
+    <div id="screen-gateway" class="screen active">
+        <div class="neo-box" style="text-align: center; background-color: var(--green);">
+            <h1 style="font-size: 2.5rem; text-transform: uppercase; margin-bottom: 10px;">The Moment of Truth</h1>
+            <h2>🔥 Fire or Gasoline? 🧯</h2>
+        </div>
+        <div class="neo-box">
+            <p style="margin-bottom: 15px; font-weight: bold;">Identifikasi Diri Anda (Agent):</p>
+            <input type="text" id="input-nama" class="neo-input" placeholder="Masukkan Nama Anda..." autocomplete="off">
+            <input type="text" id="input-nik" class="neo-input" placeholder="Masukkan NIK Anda..." autocomplete="off">
+            <button class="neo-btn blue" style="width: 100%;" onclick="proceedToBriefing()">Masuk ke Sistem</button>
+        </div>
+    </div>
+
+    <!-- Screen 2: Mission Briefing -->
+    <div id="screen-briefing" class="screen">
+        <div class="neo-box" style="background-color: var(--yellow);">
+            <h2>🚨 MISSION BRIEFING</h2>
+        </div>
+        <div class="neo-box">
+            <h3 id="greeting-text" style="margin-bottom: 15px;">Halo, [Nama].</h3>
+            <p style="margin-bottom: 10px;"><strong>WHY:</strong> Tahukah Anda? Komplain pelanggan bukanlah serangan pribadi, melainkan "momen kebenaran". Emosi itu menular. Ketenangan Anda adalah satu-satunya alat pemadam saat pelanggan sedang meledak.</p>
+            <p style="margin-bottom: 15px;">Anda adalah pelindung terakhir antara reputasi perusahaan dan amarah pelanggan.</p>
+            
+            <h4 style="margin-bottom: 5px;">📍 OBJEKTIF:</h4>
+            <p style="margin-bottom: 15px;">Uji refleks Anda. Baca komplain, dan pilih respons (Hot Spot) tercepat dan paling berempati.</p>
+            
+            <h4 style="margin-bottom: 5px;">⚖️ ATURAN:</h4>
+            <ul style="margin-left: 20px; margin-bottom: 20px; line-height: 1.6;">
+                <li>🧯 <strong>Pemadam (Empati + Solusi):</strong> Menenangkan pelanggan, Skor Bertambah.</li>
+                <li>⛽ <strong>Bensin (Defensif/Menyalahkan):</strong> Memperbesar masalah, Skor Berkurang.</li>
+            </ul>
+            <p style="font-size: 0.9rem; margin-bottom: 20px;"><em>*Gunakan headphone untuk pengalaman maksimal.</em></p>
+            
+            <button class="neo-btn green" style="width: 100%; font-size: 1.2rem;" onclick="startGame()">SAYA SIAP (MULAI)</button>
+        </div>
+    </div>
+
+    <!-- Screen 3: Core Gameplay -->
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <div class="stats-box">Level: <span id="ui-level">1</span>/10</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="ui-progress"></div>
+            </div>
+            <div class="stats-box">Skor: <span id="ui-score">0</span></div>
+            <button class="sound-btn" id="btn-sound" onclick="audioEngine.toggleMute()">🔊</button>
+        </div>
+
+        <div class="arena">
+            <div class="customer-zone">
+                <div class="flames" id="customer-aura"></div>
+                <div class="customer-avatar" id="customer-emoji">😡</div>
+                <div class="customer-complaint" id="customer-text">"Kalian ini becus kerja tidak?!"</div>
+            </div>
+            
+            <div class="options-container" id="options-area">
+                <!-- Buttons injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Final Result -->
+    <div id="screen-result" class="screen">
+        <div class="neo-box" style="text-align: center; background-color: var(--white);">
+            <h1 id="result-title" style="font-size: 2rem; margin-bottom: 10px;">EVALUASI MISI</h1>
+            <h2 style="margin-bottom: 20px;">Skor Akhir: <span id="final-score" style="color: var(--blue); font-size: 2.5rem;">0</span></h2>
+            
+            <div class="neo-box" style="background-color: var(--bg-color); text-align: left;">
+                <h3>Status Kinerja: <span id="result-status"></span></h3>
+                <p id="result-message" style="margin-top: 10px; line-height: 1.5;"></p>
+            </div>
+
+            <h3>Lencana Pencapaian</h3>
+            <div class="result-badges">
+                <div class="badge-item" id="badge-1"><span style="font-size: 2rem">🛡️</span><br><small>Rookie</small></div>
+                <div class="badge-item" id="badge-2"><span style="font-size: 2rem">🧯</span><br><small>Pro</small></div>
+                <div class="badge-item" id="badge-3"><span style="font-size: 2rem">👑</span><br><small>Master</small></div>
+            </div>
+
+            <button class="neo-btn blue" onclick="location.reload()">Ulangi Simulasi</button>
+        </div>
+    </div>
+
+    <footer>Education & Training Dept. © 2026</footer>
+</div>
+
+<!-- Feedback Modal overlay -->
+<div id="feedback-overlay">
+    <div class="neo-box feedback-card" id="feedback-card">
+        <div class="feedback-icon" id="feedback-icon">✅</div>
+        <h2 id="feedback-title" style="margin-bottom: 15px;">Tepat Sekali!</h2>
+        <p id="feedback-text" style="line-height: 1.5; margin-bottom: 20px;">Penjelasan kenapa ini benar.</p>
+        <button class="neo-btn" id="btn-next" onclick="nextQuestion()">Lanjut >></button>
+    </div>
+</div>
+
+<!-- Badge Toast -->
+<div class="badge-toast" id="badge-toast">
+    <span style="font-size: 1.5rem">🏆</span>
+    <div>
+        <div style="font-size: 0.8rem">Lencana Diperoleh!</div>
+        <div id="toast-text" style="font-size: 1.1rem">Nama Lencana</div>
+    </div>
+</div>
+
+<script>
+    /** * --- DATA MATERI & PERTANYAAN (MENGADAPTASI HEARD & MINDSET) ---
+     */
+    const questions = [
+        {
+            type: 'Mindset',
+            complaint: "Kalian kerja lambat banget sih! Udah nunggu sejam nih!",
+            options: [
+                { text: "Mohon maaf Pak, tapi ini memang prosedurnya dan sistem sedang lambat. Bapak harus sabar.", isCorrect: false },
+                { text: "Maaf atas antreannya ya, Pak. Saya paham Bapak pasti lelah menunggu lama. Mari saya bantu agar prosesnya lebih cepat.", isCorrect: true }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM (Empathize & Resolve)!</strong> Anda tidak membela diri dengan menyalahkan sistem, melainkan memvalidasi perasaan lelahnya dan langsung menawarkan bantuan.",
+                wrong: "<strong>BENSIN!</strong> Berlindung di balik 'prosedur' dan menyuruh pelanggan bersabar justru memicu 'Lizard Brain' mereka. Ini terdengar defensif."
+            }
+        },
+        {
+            type: 'HEARD - Hear',
+            complaint: "Barang yang saya terima rusak! Kalian penipu ya?!",
+            options: [
+                { text: "Waduh, saya sangat mengerti kekecewaan Ibu. Boleh ceritakan detail kerusakannya agar saya bisa segera cek?", isCorrect: true },
+                { text: "Tunggu dulu Bu, jangan asal tuduh. Ibu sudah baca syarat dan ketentuannya belum?", isCorrect: false }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM (Hear)!</strong> Membiarkan mereka meluapkan masalah tanpa memotong pembicaraan, dan tidak terpancing ego meski dituduh penipu.",
+                wrong: "<strong>BENSIN!</strong> Membalas emosi dengan emosi (Emotional Contagion) dan menginterogasi pelanggan akan membuat konflik membesar."
+            }
+        },
+        {
+            type: 'HEARD - Apologize & Resolve',
+            complaint: "Saya pesan kopi panas, kenapa yang datang dingin? Gak becus!",
+            options: [
+                { text: "Oh, mungkin tadi Kakaknya kelamaan ambilnya jadi dingin. Mau saya panasin lagi aja?", isCorrect: false },
+                { text: "Mohon maaf sekali atas kesalahan kami, Kak. Kopi ini langsung saya ganti dengan yang baru dan panas ya.", isCorrect: true }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM (Apologize & Resolve)!</strong> Meminta maaf tanpa mencari alasan/menyalahkan pihak lain, dan memberikan solusi yang jelas dan konkrit.",
+                wrong: "<strong>BENSIN!</strong> Menyalahkan pelanggan secara halus ('kelamaan ambil') merusak kepercayaan."
+            }
+        },
+        {
+            type: 'Mindset - Ketenangan',
+            complaint: "Pokoknya saya mau ngomong sama manajer kamu SEKARANG! Kamu gak ngerti apa-apa!",
+            options: [
+                { text: "Bapak gak usah teriak-teriak! Saya ngerti kok, tapi manajernya lagi sibuk!", isCorrect: false },
+                { text: "Baik Pak, saya mengerti Bapak butuh kejelasan segera. Saya akan hubungkan dengan manajer, mohon tunggu sebentar ya.", isCorrect: true }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM!</strong> Anda menganggap komplain ini sebagai 'permintaan bantuan' bukan 'serangan pribadi'. Ketenangan Anda meredam situasi.",
+                wrong: "<strong>BENSIN!</strong> Ego Anda terpancing. Menyuruh pelanggan berhenti teriak justru membuatnya berteriak lebih keras."
+            }
+        },
+        {
+            type: 'HEARD - Resolve',
+            complaint: "Tagihan saya dobel bulan ini! Gimana sih sistem kalian!",
+            options: [
+                { text: "Astaga, maaf atas ketidaknyamanan ini, Bu. Biar saya cek sistem sekarang juga dan memproses pengembalian dananya hari ini.", isCorrect: true },
+                { text: "Paling sistemnya error, Bu. Ibu bikin laporan aja lewat email, nanti 3x24 jam diproses.", isCorrect: false }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM (Resolve)!</strong> Solusi konkrit dan dikerjakan secepatnya oleh Anda sendiri, meringankan beban pelanggan.",
+                wrong: "<strong>BENSIN!</strong> Melemparkan beban penyelesaian (menyuruh kirim email) kepada pelanggan yang sedang marah."
+            }
+        },
+        {
+            type: 'Ambiguitas',
+            complaint: "Ini instruksinya gak jelas banget, bikin saya buang waktu setengah jam!",
+            options: [
+                { text: "Instruksinya sudah standar kok Pak, biasanya yang lain paham. Mungkin Bapak kelewatan bacanya.", isCorrect: false },
+                { text: "Maaf karena instruksi kami menyita waktu Bapak. Bagian mana yang kurang jelas? Biar saya pandu langsung.", isCorrect: true }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM!</strong> Mengubah 'serangan' terhadap panduan perusahaan menjadi peluang untuk mendampingi pelanggan secara personal.",
+                wrong: "<strong>BENSIN!</strong> Menggunakan 'pelanggan lain' sebagai senjata untuk membuktikan bahwa pelanggan ini bodoh/salah."
+            }
+        },
+        {
+            type: 'Empati Realistis',
+            complaint: "Janji teknisi datang jam 9, ini jam 11 belum nongol! Saya batalin aja!",
+            options: [
+                { text: "Saya sangat menyesal teknisi kami terlambat merusak jadwal Ibu. Saya segera hubungi teknisinya sekarang memastikan posisinya.", isCorrect: true },
+                { text: "Maaf Bu, jalanan mungkin macet. Kan kita gak bisa prediksi kondisi macet di jalan.", isCorrect: false }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM (Empathize & Resolve)!</strong> Memvalidasi dampaknya (jadwal rusak) lebih penting daripada mencari alasan.",
+                wrong: "<strong>BENSIN!</strong> Alasan rasional (macet) tidak bisa diterima oleh pelanggan yang sedang emosional (Lizard Brain)."
+            }
+        },
+        {
+            type: 'Eskalasi',
+            complaint: "(Memukul Meja) Kalian semua go*lok! Balikin uang saya sekarang atau saya hancurkan tempat ini!",
+            options: [
+                { text: "Bapak jangan kasar ya! Saya bisa lapor keamanan kalau Bapak merusak barang!", isCorrect: false },
+                { text: "Bapak, saya mengerti kekecewaan Bapak. Mari saya antarkan Bapak untuk bertemu dengan Manajer kami yang akan menangani hal ini secara khusus.", isCorrect: true }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM (Batas Toleransi)!</strong> Anda mengenali batasan (kekerasan verbal/ancaman) dan dieskalasikan ke atasan/ruang privat sesuai prosedur tanpa membalas kasar.",
+                wrong: "<strong>BENSIN!</strong> Memberikan ancaman balik (polisi/keamanan) secara langsung akan memicu kekerasan fisik."
+            }
+        },
+        {
+            type: 'HEARD - Diagnose',
+            complaint: "(Masalah selesai) Yaudah, uangnya udah balik. Tapi saya tetep kecewa.",
+            options: [
+                { text: "Saya mengerti, Pak. Sekali lagi mohon maaf. Kami akan jadikan kejadian ini evaluasi ke tim operasional agar tidak terulang.", isCorrect: true },
+                { text: "Syukurlah kalau sudah balik uangnya. Ada yang bisa dibantu lagi Pak?", isCorrect: false }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM (Diagnose)!</strong> Menyampaikan bahwa masalahnya akan dievaluasi (Diagnose) memberi rasa aman bahwa komplainnya berguna.",
+                wrong: "<strong>BENSIN!</strong> Mengabaikan sisa emosi kecewa dan bersikap kaku seperti robot/script standard."
+            }
+        },
+        {
+            type: 'Momen Kebenaran',
+            complaint: "Saya kecewa berat. Saya gak akan pernah pakai layanan kalian lagi!",
+            options: [
+                { text: "Itu hak Ibu. Kami sudah berusaha semaksimal mungkin sesuai prosedur.", isCorrect: false },
+                { text: "Saya sangat sedih mendengarnya, Ibu. Kami gagal memberikan yang terbaik hari ini. Adakah satu hal yang bisa kami perbaiki?", isCorrect: true }
+            ],
+            feedback: {
+                correct: "<strong>PEMADAM ULTIMATE!</strong> Anda menurunkan ego sepenuhnya. Komplain adalah 'momen kebenaran'. Ketenangan Anda meninggalkan kesan positif terakhir.",
+                wrong: "<strong>BENSIN!</strong> Egois dan menutup pintu perbaikan."
+            }
+        }
+    ];
+
+    /** * --- WEB AUDIO API ENGINE --- 
+     * Menggunakan sintesis suara sederhana untuk BGM bergaya retro dan SFX
+     */
+    class AudioEngine {
+        constructor() {
+            this.ctx = null;
+            this.isMuted = false;
+            this.bgmOscillators = [];
+            this.bgmGain = null;
+            this.isPlaying = false;
+            this.intervalId = null;
+        }
+
+        init() {
+            if (this.ctx) return;
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+            this.bgmGain = this.ctx.createGain();
+            this.bgmGain.gain.value = 0.05; // Volume sangat pelan agar tidak mengganggu
+            this.bgmGain.connect(this.ctx.destination);
+        }
+
+        toggleMute() {
+            this.isMuted = !this.isMuted;
+            document.getElementById('btn-sound').innerText = this.isMuted ? '🔇' : '🔊';
+            if (this.bgmGain) {
+                this.bgmGain.gain.value = this.isMuted ? 0 : 0.05;
+            }
+        }
+
+        playSFX(type) {
+            if (!this.ctx || this.isMuted) return;
+            const osc = this.ctx.createOscillator();
+            const gainNode = this.ctx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(this.ctx.destination);
+
+            const now = this.ctx.currentTime;
+            
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else { // wrong
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.2);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        startBGM() {
+            if (!this.ctx || this.isPlaying || this.isMuted) return;
+            this.isPlaying = true;
+            
+            // Urutan Chord C - F - G
+            const chords = [
+                [261.63, 329.63, 392.00], // C major
+                [349.23, 440.00, 523.25], // F major
+                [392.00, 493.88, 587.33]  // G major
+            ];
+            let step = 0;
+
+            const playChord = () => {
+                if(!this.isPlaying) return;
+                const chord = chords[step % chords.length];
+                chord.forEach(freq => {
+                    const osc = this.ctx.createOscillator();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.bgmGain);
+                    
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.5);
+                });
+                step++;
+            };
+            
+            playChord();
+            this.intervalId = setInterval(playChord, 1500);
+        }
+
+        stopBGM() {
+            this.isPlaying = false;
+            clearInterval(this.intervalId);
+        }
+    }
+
+    const audioEngine = new AudioEngine();
+
+    /**
+     * --- GAME LOGIC ---
+     */
+    let playerName = "";
+    let playerNIK = "";
+    let currentQuestionIndex = 0;
+    let score = 0;
+    const maxScore = questions.length * 10;
+    let badgesEarned = { rookie: false, pro: false, master: false };
+
+    // Utility: Acak array opsi
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function proceedToBriefing() {
+        playerName = document.getElementById('input-nama').value.trim();
+        playerNIK = document.getElementById('input-nik').value.trim();
+        
+        if (!playerName || !playerNIK) {
+            alert("Harap masukkan Nama dan NIK Anda.");
+            return;
+        }
+
+        document.getElementById('greeting-text').innerText = `Halo, ${playerName} (${playerNIK}).`;
+        switchScreen('screen-briefing');
+    }
+
+    function startGame() {
+        audioEngine.init();
+        audioEngine.startBGM();
+        currentQuestionIndex = 0;
+        score = 0;
+        switchScreen('screen-game');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        
+        // Update UI
+        document.getElementById('ui-level').innerText = currentQuestionIndex + 1;
+        document.getElementById('ui-progress').style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+        document.getElementById('ui-score').innerText = score;
+        
+        // Reset Avatar
+        document.getElementById('customer-emoji').innerText = "😡";
+        const aura = document.getElementById('customer-aura');
+        aura.className = 'flames'; // reset
+        
+        // Load Text
+        document.getElementById('customer-text').innerText = `"${q.complaint}"`;
+        
+        // Load Options
+        const optionsArea = document.getElementById('options-area');
+        optionsArea.innerHTML = '';
+        
+        let shuffledOptions = shuffleArray([...q.options]);
+        
+        shuffledOptions.forEach(opt => {
+            const div = document.createElement('div');
+            div.className = 'hotspot';
+            div.innerHTML = opt.text;
+            div.onclick = () => handleAnswer(opt.isCorrect, q);
+            optionsArea.appendChild(div);
+        });
+    }
+
+    function handleAnswer(isCorrect, questionData) {
+        const emoji = document.getElementById('customer-emoji');
+        const aura = document.getElementById('customer-aura');
+        const optionsDivs = document.querySelectorAll('.hotspot');
+        
+        // Matikan interaksi sementara
+        optionsDivs.forEach(d => d.style.pointerEvents = 'none');
+
+        if (isCorrect) {
+            score += 10;
+            audioEngine.playSFX('correct');
+            emoji.innerText = "😌";
+            aura.className = 'flames calm-aura'; // Padam
+            
+            showFeedbackModal(true, questionData.feedback.correct);
+        } else {
+            score = Math.max(0, score - 5);
+            audioEngine.playSFX('wrong');
+            emoji.innerText = "🤬";
+            emoji.classList.add('shaking');
+            aura.style.transform = "translateX(-50%) scale(1.5)";
+            
+            setTimeout(() => emoji.classList.remove('shaking'), 500);
+            
+            showFeedbackModal(false, questionData.feedback.wrong);
+        }
+        document.getElementById('ui-score').innerText = score;
+        checkBadges();
+    }
+
+    function showFeedbackModal(isCorrect, text) {
+        const modal = document.getElementById('feedback-overlay');
+        const card = document.getElementById('feedback-card');
+        const icon = document.getElementById('feedback-icon');
+        const title = document.getElementById('feedback-title');
+        const textEl = document.getElementById('feedback-text');
+        
+        modal.style.display = 'flex';
+        
+        if (isCorrect) {
+            card.style.backgroundColor = 'var(--green)';
+            icon.innerText = "🧯💦";
+            title.innerText = "Tepat Sekali!";
+        } else {
+            card.style.backgroundColor = 'var(--red)';
+            icon.innerText = "⛽🔥";
+            title.innerText = "Terbakar!";
+        }
+        
+        textEl.innerHTML = text;
+    }
+
+    function nextQuestion() {
+        document.getElementById('feedback-overlay').style.display = 'none';
+        currentQuestionIndex++;
+        
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            endGame();
+        }
+    }
+
+    function checkBadges() {
+        const progress = currentQuestionIndex + 1;
+        
+        if (progress === 5 && !badgesEarned.rookie) {
+            badgesEarned.rookie = true;
+            showBadgeToast("Rookie Firefighter (5 Skenario)");
+        }
+    }
+
+    function showBadgeToast(text) {
+        const toast = document.getElementById('badge-toast');
+        document.getElementById('toast-text').innerText = text;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function endGame() {
+        audioEngine.stopBGM();
+        document.getElementById('ui-progress').style.width = '100%';
+        switchScreen('screen-result');
+        
+        document.getElementById('final-score').innerText = score;
+        
+        const statusEl = document.getElementById('result-status');
+        const msgEl = document.getElementById('result-message');
+        
+        // Badge evaluation
+        if (badgesEarned.rookie) document.getElementById('badge-1').classList.add('earned');
+        
+        let percentage = (score / maxScore) * 100;
+        
+        if (percentage >= 80) {
+            statusEl.innerText = "Master Pemadam Keluhan!";
+            statusEl.style.color = "var(--green)";
+            msgEl.innerText = "Luar biasa! Anda telah menguasai metode HEARD. Anda mampu mengubah momen krisis menjadi pengalaman layanan berkelas layaknya standar Disney.";
+            document.getElementById('badge-2').classList.add('earned');
+            document.getElementById('badge-3').classList.add('earned');
+        } else if (percentage >= 50) {
+            statusEl.innerText = "Supervisor Potensial";
+            statusEl.style.color = "var(--blue)";
+            msgEl.innerText = "Cukup baik, namun masih ada celah di mana ego ikut terpancing. Ingat: Emosi menular. Evaluasi kembali respons yang masih bersifat defensif.";
+            document.getElementById('badge-2').classList.add('earned');
+        } else {
+            statusEl.innerText = "Butuh Kalibrasi Mindset";
+            statusEl.style.color = "var(--red)";
+            msgEl.innerText = "Peringatan! Gaya penyelesaian Anda berpotensi memperburuk situasi. Ingat kembali bahwa keluhan bukan serangan pribadi. Silakan ulangi simulasi.";
+        }
+    }
+
+</script>
+</body>
+</html>
